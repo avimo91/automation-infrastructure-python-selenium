@@ -59,7 +59,8 @@ The framework is architected for modular expansion. Future development phases wi
 ## How to Run (Web Module)
 1.  **Clone the repository:**
     ```bash
-    git clone [https://github.com/avimo91/Automation_Infrastructure_Project.git](https://github.com/avimo91/Automation_Infrastructure_Project.git)
+    git clone https://github.com/avimo91/automation-infrastructure-python-selenium.git
+    cd automation-infrastructure-python-selenium
     ```
 2.  **Install requirements:**
     ```bash
