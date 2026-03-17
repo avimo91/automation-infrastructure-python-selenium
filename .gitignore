@@ -1,5 +1,29 @@
+# --- Configuration & Secrets ---
 configuration/data.xml
+.env
+*.env
+
+# --- Reports & Artifacts ---
 allure-results/
+allure-report/
 allure-screen-shots/
+*.log
+
+# --- Python ---
 .venv/
+venv/
 __pycache__/
+*.py[cod]
+
+# --- Pytest ---
+.pytest_cache/
+
+# --- IDE ---
+.idea/
+.vscode/
+
+# --- OS ---
+.DS_Store
+
+# --- Temp / Local Tests ---
+test_cases/test_temp_api.py

@@ -14,3 +14,17 @@ class DeleteBy:
 
     USER = 'user'
     INDEX = 'index'
+
+class Save:
+    """Save options for test flows."""
+
+    YES = True
+    NO = False
+
+class Direction:
+    """Swipe directions for mobile actions."""
+
+    LEFT = 'left'
+    RIGHT = 'right'
+    UP = 'up'
+    DOWN = 'down'

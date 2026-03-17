@@ -5,7 +5,7 @@
     <ScreenshotPath>allure-screen-shots</ScreenshotPath>
 
 
-    <!-- Web -->
+    <!-- Web & API -->
     <Browser>Chrome</Browser>
     <Url>http://localhost:3000/</Url>
     <UserName>admin</UserName>
@@ -13,4 +13,13 @@
     <CsvLocation>ddt/users.csv</CsvLocation>
     <ExecuteApplitools>no</ExecuteApplitools>
     <ApplitoolsKey>INSERT_YOUR_APPLITOOLS_KEY_HERE</ApplitoolsKey>
+
+       <!-- Mobile -->
+    <MobileDevice>Android</MobileDevice>
+    <Udid>1459e50a</Udid>
+    <AppPackage>com.shivgadhia.android.ukMortgageCalc</AppPackage>
+    <AppActivity>.MainActivity</AppActivity>
+    <BundleID>com.shivgadhia.ukMortgageCalc</BundleID>
+    <AppiumServer>http://localhost:4723/wd/hub</AppiumServer>
+    <SwipeDuration>200</SwipeDuration>
 </Environment>

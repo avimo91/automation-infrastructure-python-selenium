@@ -2,8 +2,12 @@
 
 import os.path
 import allure
+import appium
 import pytest
 import selenium.webdriver
+import appium.webdriver
+from appium.webdriver.common.touch_action import TouchAction
+from appium.webdriver.common.multi_action import MultiAction
 from applitools.selenium import Eyes
 from selenium.webdriver import ActionChains
 from selenium.webdriver.chrome.service import Service
@@ -19,7 +23,10 @@ from utilities.manage_pages import ManagePages
 
 driver = None
 action = None
-eyes = Eyes()
+action2 = None
+m_action = None
+mobile_size = None
+eyes = Eyes()  # Applitools
 
 
 @pytest.fixture(scope='class')
@@ -45,6 +52,29 @@ def init_web_driver(request):
     driver.quit()
 
 
+@pytest.fixture(scope='class')
+def init_mobile_driver(request):
+    """Initializes Appium mobile driver for Android/iOS testing."""
+
+    edriver = get_mobile_driver()
+    globals()['driver'] = EventFiringWebDriver(edriver, EventListener())
+    driver = globals()['driver']
+    driver.implicitly_wait(int(get_data('WaitTime')))
+    request.cls.driver = driver
+    globals()['action'] = TouchAction(driver)
+    request.cls.action = globals()['action']
+    globals()['action2'] = TouchAction(driver)
+    request.cls.action2 = globals()['action2']
+    globals()['m_action'] = MultiAction(driver)
+    request.cls.m_action = globals()['m_action']
+    globals()['mobile_size'] = driver.get_window_size()
+    request.cls.mobile_size = globals()['mobile_size']
+
+    ManagePages.init_mobile_pages()
+    yield
+    driver.quit()
+
+
 def get_web_driver():
     """Returns WebDriver instance based on browser config from data.xml."""
 
@@ -61,10 +91,24 @@ def get_web_driver():
     return driver
 
 
+def get_mobile_driver():
+    """Returns Appium driver instance based on mobile OS from data.xml."""
+
+    if get_data('MobileDevice').lower() == 'android':
+        driver = get_android(get_data('Udid'))
+    elif get_data('MobileDevice').lower() == 'ios':
+        driver = get_ios(get_data('Udid'))
+
+    else:
+        driver = None
+        raise Exception('Wrong input, unrecognized mobile OS')
+    return driver
+
+
 def get_chrome():
     srv = Service(ChromeDriverManager().install())  # Selenium 4.x
     chrome_driver = selenium.webdriver.Chrome(service=srv)  # Selenium 4.x
-    # chrome_driver = selenium.webdriver.Chrome(ChromeDriverManager().install)  # Selenium 3.x
+    # chrome_driver = selenium.webdriver.Chrome(ChromeDriverManager().install())  # Selenium 3.x
     return chrome_driver
 
 
@@ -83,11 +127,34 @@ def get_edge():
     return edge_driver
 
 
+def get_android(udid):
+    """Creates Appium driver for Android device with specified UDID."""
+
+    dc = {}
+    dc['udid'] = udid
+    dc['appPackage'] = get_data('AppPackage')
+    dc['appActivity'] = get_data('AppActivity')
+    dc['platformName'] = 'android'
+    android_driver = appium.webdriver.Remote(get_data('AppiumServer'), dc)
+    return android_driver
+
+
+def get_ios(udid):
+    """Creates Appium driver for iOS device with specified UDID."""
+
+    dc = {}
+    dc['udid'] = udid
+    dc['bundleId'] = get_data('BundleID')
+    dc['platformName'] = 'ios'
+    ios_driver = appium.webdriver.Remote(get_data('AppiumServer'), dc)
+    return ios_driver
+
+
 def pytest_exception_interact(node, call, report):
     """Captures screenshot on test failure and attaches to Allure report."""
 
     if report.failed:
-        if globals()['driver'] is not None:
+        if globals()['driver'] is not None: # this exception from API test
             image = os.path.join(BASE_PATH, get_data('ScreenshotPath'), f'screen_{get_time_stamp()}.png')
             globals()['driver'].get_screenshot_as_file(image)
             allure.attach.file(image, attachment_type=allure.attachment_type.PNG)
